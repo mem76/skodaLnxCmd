@@ -284,6 +284,21 @@ class skodaApi
         
     }
 
+    public static function isLightsOn(): ?bool
+    {
+        $status = self::getStatus();
+        // /vehicle/status/overall/lights
+        if (empty($status['vehicle']['status']['overall']['lights'])) {
+            return null;
+        }
+        if ($status['vehicle']['status']['overall']['lights'] == 'ON') {
+            return true;
+        } elseif ($status['vehicle']['status']['overall']['lights'] == 'OFF') {
+            return false;
+        }
+        return null;
+    }
+
     /**
      * Use charge-profile name and parking address to detect if car "is home"
      *  * SKODA_ISHOME_CHARGE_PROFILE
@@ -1641,6 +1656,7 @@ class skodaLnxCmd extends skodaApi {
             $a['ventilation_status'] = false;
             $a['ventilation'] = false;
         }
+        $a['lights'] = self::isLightsOn();
         $a['locked_status'] = self::getLockedStatus();
         $a['locked'] = $a['locked_status'] === 'YES';
         $a['odometer'] = self::getOdo();
@@ -1722,6 +1738,10 @@ class skodaLnxCmd extends skodaApi {
         if (self::getParkingLocation()) {
             $str = "# Parked: " . self::getParkingLocation();
             echo mb_str_pad($str, $width - 1) . '#' . PHP_EOL;
+            if (self::isLightsOn()) {
+                $str = "# Lights on. ";
+                echo mb_str_pad($str, $width - 1) . '#' . PHP_EOL;
+            }
         }
         if (self::getAcStatus()) {
             $str = "# AC: On, target: " . self::getAcTargetTemp() . '°C';
