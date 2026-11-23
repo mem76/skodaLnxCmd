@@ -1672,9 +1672,9 @@ class skodaLnxCmd extends skodaApi {
     {
         $a = array();
         $meta=self::getRateLimitStatus();
-        $a['rate_limit_reset'] = is_numeric($meta['ratelimit-reset']) ? (int)$meta['ratelimit-reset'] : null;
-        $a['rate_limit_remaining'] = is_numeric($meta['ratelimit-remaining']) ? (int)$meta['ratelimit-remaining'] : null;
-        $a['rate_limit'] = is_numeric($meta['ratelimit-limit']) ? (int)$meta['ratelimit-limit'] : null;
+        $a['rate_limit_reset'] = @is_numeric($meta['ratelimit-reset']) ? (int)$meta['ratelimit-reset'] : null;
+        $a['rate_limit_remaining'] = @is_numeric($meta['ratelimit-remaining']) ? (int)$meta['ratelimit-remaining'] : null;
+        $a['rate_limit'] = @is_numeric($meta['ratelimit-limit']) ? (int)$meta['ratelimit-limit'] : null;
         $a['key_expires_date'] = !empty($meta['x-api-key-expires-at']) ? $meta['x-api-key-expires-at'] : null;
         $a['cache_timestamp'] = key_exists('timestamp', $meta) ? $meta['timestamp'] : null;
         $a['cache_ttl'] = self::getCacheTtl();
@@ -1754,12 +1754,14 @@ class skodaLnxCmd extends skodaApi {
 
         $rateArray = self::getRateLimitStatus();
         $updateTimes=self::timeSinceCarDataFetch();
-        $rate = 'Rate limit: '
-                . $rateArray['ratelimit-remaining'] . '/' . $rateArray['ratelimit-limit']
-                . ' (' . floor(
-                        ($rateArray['ratelimit-reset'] - (time() - $rateArray['timestamp']))
-                        / 60) . ' minutes left)';
-        echo mb_str_pad('# ' . $rate, $width - 1) . '#' . PHP_EOL;
+        if (count($rateArray)) {
+            $rate = 'Rate limit: '
+                    . $rateArray['ratelimit-remaining'] . '/' . $rateArray['ratelimit-limit']
+                    . ' (' . floor(
+                            ($rateArray['ratelimit-reset'] - (time() - $rateArray['timestamp']))
+                            / 60) . ' minutes left)';
+            echo mb_str_pad('# ' . $rate, $width - 1) . '#' . PHP_EOL;
+        }
         if (count($updateTimes)) {
             if ($updateTimes['min'] == $updateTimes['max']) {
                 echo mb_str_pad('# Reported by car: ' . $updateTimes['min'] . ' ago', $width - 1) . '#' . PHP_EOL;
@@ -1767,7 +1769,9 @@ class skodaLnxCmd extends skodaApi {
                 echo mb_str_pad('# Reported by car: ' . $updateTimes['min'] . ' - ' . $updateTimes['max'] . ' ago', $width - 1) . '#' . PHP_EOL;
             }
         }
-        echo mb_str_pad('# ' . "Key expires: " . $rateArray['x-api-key-expires-at'], $width - 1) . '#' . PHP_EOL;
+        if (!empty($rateArray['x-api-key-expires-at'])) {
+            echo mb_str_pad('# ' . "Key expires: " . $rateArray['x-api-key-expires-at'], $width - 1) . '#' . PHP_EOL;
+        }
         echo mb_str_pad('#', $width, '#') . PHP_EOL;
         // Update support list while we have fetched the data. 
         skodaApi::getVehicleSupport(true);
