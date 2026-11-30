@@ -108,7 +108,7 @@ skodeLnxCmd.php status
 ##############################[EP12345]###############################
 # ODO:    5853 km     # Is charging                                  #
 # SOC:    70%         # Charging power: 1.9 kW                       #
-# Range:  263 km      # Sharing rate:   13 km/h                      #
+# Range:  263 km      # Charging rate:   13 km/h                      #
 # Locked: YES         # Done in: 55 minutes                          #
 ######################################################################
 # Parked: MyStreetxxxxx 42B, xxxxxxxxxxxxx, Norway                   #
